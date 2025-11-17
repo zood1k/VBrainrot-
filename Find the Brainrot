@@ -1,0 +1,47 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local folder = workspace:WaitForChild("Brainrots")
+
+local run = true
+
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local btn = Instance.new("TextButton", gui)
+btn.Size = UDim2.new(0,150,0,50)
+btn.Position = UDim2.new(0,20,0,20)
+btn.Text = "Stop"
+btn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+btn.TextColor3 = Color3.new(1,1,1)
+btn.Font = Enum.Font.SourceSansBold
+btn.TextScaled = true
+
+btn.MouseButton1Click:Connect(function()
+	run = false
+	gui:Destroy()
+end)
+
+spawn(function()
+	while run do
+		local pos = {}
+		for _,v in ipairs(folder:GetChildren()) do
+			if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
+				pos[v] = v.HumanoidRootPart.CFrame
+				v.HumanoidRootPart.CFrame = hrp.CFrame
+			elseif v:IsA("BasePart") then
+				pos[v] = v.CFrame
+				v.CFrame = hrp.CFrame
+			end
+		end
+		task.wait(1)
+		for v,c in pairs(pos) do
+			if v and v.Parent then
+				if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
+					v.HumanoidRootPart.CFrame = c
+				elseif v:IsA("BasePart") then
+					v.CFrame = c
+				end
+			end
+		end
+		task.wait(3)
+	end
+end)
